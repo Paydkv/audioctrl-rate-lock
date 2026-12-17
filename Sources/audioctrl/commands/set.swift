@@ -8,11 +8,11 @@ extension AudioCtrl {
             abstract: "Set a property value on a device.",
             discussion: """
             Examples:
-              audioctrl set Speakers volume 0.8         Set output volume by name substring
-              audioctrl set 116 sample-rate 48000        Set sample rate by device ID
-              audioctrl set --id 116 volume 0.5          Same, using --id flag
+              \(toolName) set Speakers volume 0.8    Output volume, by name
+              \(toolName) set 116 sample-rate 48000  Sample rate, by device ID
+              \(toolName) set --id 116 volume 0.5    Same, using the --id flag
 
-            PROPERTY is a known name (see `audioctrl props`) or a raw CoreAudio
+            PROPERTY is a known name (see `\(toolName) props`) or a raw CoreAudio
             selector (4-char code, hex, or decimal). Use --type with raw selectors.
             """
         )

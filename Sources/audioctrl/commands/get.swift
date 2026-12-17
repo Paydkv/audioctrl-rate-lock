@@ -8,12 +8,12 @@ extension AudioCtrl {
             abstract: "Get a property value from a device.",
             discussion: """
             Examples:
-              audioctrl get Speakers volume        Get output volume by name substring
-              audioctrl get 116 sample-rate         Get sample rate by device ID
-              audioctrl get --id 116 sample-rate    Same, using --id flag
-              audioctrl get Speakers                Dump all readable properties
+              \(toolName) get Speakers volume       Output volume, by name
+              \(toolName) get 116 sample-rate       Sample rate, by device ID
+              \(toolName) get --id 116 sample-rate  Same, using the --id flag
+              \(toolName) get Speakers              Dump all readable properties
 
-            PROPERTY is a known name (see `audioctrl props`) or a raw CoreAudio
+            PROPERTY is a known name (see `\(toolName) props`) or a raw CoreAudio
             selector (4-char code, hex, or decimal). Use --type with raw selectors.
             Omit PROPERTY to dump all known properties for the device.
             """

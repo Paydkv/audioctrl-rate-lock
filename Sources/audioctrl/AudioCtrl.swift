@@ -32,8 +32,9 @@ enum PropTarget {
 @main
 struct AudioCtrl: ParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "audioctrl",
+        commandName: toolName,
         abstract: "Read and write CoreAudio device properties from the command line.",
+        version: toolVersion,
         subcommands: [List.self, Get.self, Set.self, Props.self]
     )
 }
