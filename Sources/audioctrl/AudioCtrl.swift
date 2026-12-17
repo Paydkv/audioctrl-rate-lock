@@ -35,6 +35,6 @@ struct AudioCtrl: ParsableCommand {
         commandName: toolName,
         abstract: "Read and write CoreAudio device properties from the command line.",
         version: toolVersion,
-        subcommands: [List.self, Get.self, Set.self, Props.self]
+        subcommands: [List.self, Get.self, Set.self, Lock.self, Unlock.self, Locks.self, Props.self, Agent.self]
     )
 }

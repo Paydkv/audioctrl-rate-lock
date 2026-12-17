@@ -25,6 +25,11 @@ enum AudioCtrlError: Error, CustomStringConvertible {
     case notSettable(String)
     case controlNotFound(String)
     case typeMismatch(String)
+    case missingUID(String)
+    case noSuchLock(String)
+    case ambiguousLock(String, String)
+    case invalidConfig(String)
+    case helperFailed(String)
 
     var description: String {
         switch self {
@@ -34,6 +39,11 @@ enum AudioCtrlError: Error, CustomStringConvertible {
         case .notSettable(let p):            return "'\(p)' is read-only."
         case .controlNotFound(let c):        return "No \(c) control found on this device."
         case .typeMismatch(let m):           return "Type error: \(m)."
+        case .missingUID(let d):             return "'\(d)' reports no UID, so it cannot be tracked across reconnects."
+        case .noSuchLock(let d):             return "No lock is saved for '\(d)'. See `\(toolName) locks`."
+        case .ambiguousLock(let d, let m):   return "'\(d)' matches several saved locks: \(m). Use --uid."
+        case .invalidConfig(let m):          return m
+        case .helperFailed(let m):           return "Could not manage the background helper: \(m)."
         }
     }
 }

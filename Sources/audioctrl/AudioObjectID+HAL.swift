@@ -43,6 +43,12 @@ extension AudioObjectID {
         }
     }
     
+    /// The currently connected device with exactly this UID, if any.
+    static func device(withUID uid: String) -> AudioObjectID? {
+        guard !uid.isEmpty else { return nil }
+        return (try? allDeviceIDs)?.first { $0.deviceUID == uid }
+    }
+
     var deviceName: String {
         (try? getString(addr(kAudioObjectPropertyName))) ?? "Unknown (\(self))"
     }
@@ -53,6 +59,17 @@ extension AudioObjectID {
     
     var sampleRate: Double? {
         try? getScalarProperty(kAudioDevicePropertyNominalSampleRate)
+    }
+
+    var isBluetooth: Bool {
+        guard let t = try? getScalarProperty(kAudioDevicePropertyTransportType) as UInt32 else { return false }
+        return t == kAudioDeviceTransportTypeBluetooth || t == kAudioDeviceTransportTypeBluetoothLE
+    }
+
+    /// The rates the device advertises right now. Informational only: a
+    /// Bluetooth device's list can leave out a rate it still accepts.
+    var availableSampleRates: [AudioValueRange] {
+        (try? getArray(addr(kAudioDevicePropertyAvailableNominalSampleRates))) ?? []
     }
     
     func getScalarProperty<T: Numeric>(
@@ -119,16 +136,21 @@ extension AudioObjectID {
     }
     
     func getObjectIDs(_ a: AudioObjectPropertyAddress) throws(HALError) -> [AudioObjectID] {
+        try getArray(a)
+    }
+
+    /// Reads a variable-length property as an array; empty when it is absent.
+    func getArray<T>(_ a: AudioObjectPropertyAddress) throws(HALError) -> [T] {
         var a = a
         var size: UInt32 = 0
         var st = AudioObjectGetPropertyDataSize(self, &a, 0, nil, &size)
         guard st == noErr, size > 0 else { return [] }
-        let count = Int(size) / MemoryLayout<AudioObjectID>.size
-        let buf = UnsafeMutablePointer<AudioObjectID>.allocate(capacity: count)
+        let count = Int(size) / MemoryLayout<T>.stride
+        let buf = UnsafeMutablePointer<T>.allocate(capacity: count)
         defer { buf.deallocate() }
         st = AudioObjectGetPropertyData(self, &a, 0, nil, &size, buf)
         guard st == noErr else { throw HALError(code: st) }
-        return Array(UnsafeBufferPointer(start: buf, count: count))
+        return Array(UnsafeBufferPointer(start: buf, count: Swift.min(count, Int(size) / MemoryLayout<T>.stride)))
     }
     
     func getChannelCount(scope: AudioObjectPropertyScope) -> Int {
@@ -313,6 +335,22 @@ func parseSelector(_ s: String) -> AudioObjectPropertySelector? {
     let u = Array(s.unicodeScalars)
     guard u.count == 4 else { return nil }
     return u.reduce(0) { ($0 << 8) | $1.value }
+}
+
+/// "44100": rates are whole numbers stored as Float64.
+func formatRate(_ rate: Double) -> String { String(format: "%.0f", rate) }
+
+/// "44100 Hz"
+func hz(_ rate: Double) -> String { "\(formatRate(rate)) Hz" }
+
+/// "16000, 44100" for discrete rates, "8000–96000" for a continuous range.
+func describeRates(_ ranges: [AudioValueRange]) -> String {
+    guard !ranges.isEmpty else { return "none" }
+    return ranges.map {
+        $0.mMinimum == $0.mMaximum
+            ? formatRate($0.mMinimum)
+            : "\(formatRate($0.mMinimum))–\(formatRate($0.mMaximum))"
+    }.joined(separator: ", ")
 }
 
 // MARK: - Spacing Formatters
